@@ -1,3 +1,5 @@
+<img src="resources/icon.svg" width="128" height="128" alt="">
+
 # Dictiny
 
 [По-русски](README.ru.md)
