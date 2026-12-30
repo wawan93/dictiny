@@ -15,15 +15,9 @@ Speech is recognized on your Mac by [TinyASR](https://huggingface.co/TelegramMes
 
 ## Installation
 
-There is no ready-made build yet. You need macOS 14 or newer, a current stable [Rust](https://rustup.rs) and the Xcode Command Line Tools (`xcode-select --install`).
+You need macOS 14 or newer and Apple silicon. Download `Dictiny-….pkg` from the [latest release](https://github.com/wawan93/dictiny/releases/latest) and open it. The installer puts the app into `~/Library/Input Methods`, where macOS looks for input methods, and starts it. It closes System Settings if they are open.
 
-```bash
-git clone https://github.com/wawan93/dictiny.git
-cd dictiny
-scripts/install.sh
-```
-
-The script downloads the models (46 MB), builds the app and puts it into `~/Library/Input Methods`. It closes System Settings if they are open.
+The package isn't notarized by Apple, because that takes a paid developer account, so macOS blocks it at first. Close the warning, open System Settings → Privacy & Security, scroll down and click “Open Anyway”.
 
 On the first start macOS asks two questions. Allow both:
 
@@ -32,7 +26,17 @@ On the first start macOS asks two questions. Allow both:
 
 From then on macOS starts the app by itself.
 
-To update, run `git pull` and `scripts/install.sh` again. To uninstall, choose “Выйти” (Quit) in the menu and delete `~/Library/Input Methods/Dictiny.app`.
+To update, install the new package over the old version. macOS may ask for the permissions again. To uninstall, choose “Выйти” (Quit) in the menu and delete `~/Library/Input Methods/Dictiny.app`.
+
+### From source
+
+You need a current stable [Rust](https://rustup.rs) and the Xcode Command Line Tools (`xcode-select --install`). The script downloads the models (46 MB), builds the app and installs it. To update, run `git pull` and the script again.
+
+```bash
+git clone https://github.com/wawan93/dictiny.git
+cd dictiny
+scripts/install.sh
+```
 
 ## Usage
 
@@ -83,7 +87,9 @@ scripts/fetch-models.sh
 cargo test
 ```
 
-The app is signed with your first “Apple Development” certificate, or with the one in `SIGN_IDENTITY`. Without a certificate the signature is ad hoc, and macOS may ask for the permissions again after every build.
+`scripts/install.sh` signs the app with your first “Apple Development” certificate, or with the one in `SIGN_IDENTITY`. Without a certificate the signature is ad hoc, and macOS may ask for the permissions again after every build.
+
+`scripts/release.sh` builds the installer, `target/Dictiny-<version>.pkg`. If the keychain has Developer ID certificates, it also signs and notarizes it; the setup is described in the script.
 
 ## License
 
