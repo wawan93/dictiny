@@ -32,7 +32,7 @@ thread_local! {
 define_class!(
     // SAFETY: the overridden methods call super, and InputController does not implement Drop.
     #[unsafe(super(IMKInputController))]
-    #[name = "TGWisprInputController"]
+    #[name = "DictinyInputController"]
     struct InputController;
 
     impl InputController {

@@ -2,6 +2,7 @@
 
 use std::sync::{Arc, Mutex};
 
+use cpal::ErrorKind;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 
 pub struct Recording {
@@ -12,8 +13,9 @@ pub struct Recording {
 
 impl Recording {
     /// Records from the default input. `on_audio` runs once, when sound really starts to arrive: a Bluetooth headset
-    /// needs a second or so to switch its microphone on, and what is said before that is lost.
-    pub fn start(on_audio: impl FnOnce() + Send + 'static) -> Result<Recording, String> {
+    /// needs a second or so to switch its microphone on, and what is said before that is lost. `on_lost` runs when the
+    /// microphone is gone and nothing more will be recorded.
+    pub fn start(on_audio: impl FnOnce() + Send + 'static, on_lost: impl Fn() + Send + 'static) -> Result<Recording, String> {
         let device = cpal::default_host().default_input_device().ok_or("Микрофон не найден")?;
         let config = device.default_input_config().map_err(|e| format!("Микрофон недоступен: {e}"))?.config();
         let (channels, rate) = (config.channels as usize, config.sample_rate);
@@ -31,7 +33,13 @@ impl Recording {
                     let mono = data.chunks_exact(channels).map(|frame| frame.iter().sum::<f32>() / channels as f32);
                     sink.lock().unwrap().extend(mono);
                 },
-                |e| eprintln!("microphone: {e}"),
+                move |e| {
+                    eprintln!("microphone: {e}");
+                    // cpal has stopped the stream: the device was unplugged or changed its sample rate.
+                    if matches!(e.kind(), ErrorKind::DeviceNotAvailable | ErrorKind::StreamInvalidated) {
+                        on_lost();
+                    }
+                },
                 None,
             )
             .map_err(|e| format!("Микрофон недоступен: {e}"))?;

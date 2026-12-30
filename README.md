@@ -1,4 +1,4 @@
-# TGWispr
+# Dictiny
 
 [По-русски](README.ru.md)
 
@@ -16,8 +16,8 @@ Speech is recognized on your Mac by [TinyASR](https://huggingface.co/TelegramMes
 There is no ready-made build yet. You need macOS 14 or newer, a current stable [Rust](https://rustup.rs) and the Xcode Command Line Tools (`xcode-select --install`).
 
 ```bash
-git clone https://github.com/wawan93/tgwispr.git
-cd tgwispr
+git clone https://github.com/wawan93/dictiny.git
+cd dictiny
 scripts/install.sh
 ```
 
@@ -25,12 +25,12 @@ The script downloads the models (46 MB), builds the app and puts it into `~/Libr
 
 On the first start macOS asks two questions. Allow both:
 
-1. to enable the TGWispr input method. macOS warns that the developer of an input method can see what you type. It says so about every input method; TGWispr doesn't handle your keystrokes, except for its own hotkey and Esc while recording;
+1. to enable the Dictiny input method. macOS warns that the developer of an input method can see what you type. It says so about every input method; Dictiny doesn't handle your keystrokes, except for its own hotkey and Esc while recording. If you choose to hold 🌐, it also gets notified about the other modifier keys, and ignores them;
 2. to use the microphone.
 
 From then on macOS starts the app by itself.
 
-To update, run `git pull` and `scripts/install.sh` again. To uninstall, choose “Выйти” (Quit) in the menu and delete `~/Library/Input Methods/TGWispr.app`.
+To update, run `git pull` and `scripts/install.sh` again. To uninstall, choose “Выйти” (Quit) in the menu and delete `~/Library/Input Methods/Dictiny.app`.
 
 ## Usage
 
@@ -44,7 +44,9 @@ To update, run `git pull` and `scripts/install.sh` again. To uninstall, choose �
 
 Start speaking when the icon turns red. Bluetooth headphones need about a second to switch their microphone on.
 
-No 🎤 key? Choose ⌥Space or ⌃⌥Space in the menu.
+No 🎤 key? Choose another one in the menu: ⌥Space, ⌃⌥Space or holding 🌐 (fn).
+
+With 🌐 you dictate only while the key is down. A short press and shortcuts such as fn ↓ work as before: pressing another key cancels the dictation.
 
 If no text field is focused, the text goes to the clipboard.
 
@@ -57,9 +59,11 @@ If no text field is focused, the text goes to the clipboard.
 
 ## How it works
 
-TGWispr is an input method of the `palette` type, like Apple's own dictation and the emoji panel. It works next to the keyboard layout rather than instead of it, and macOS lets it insert text at the cursor.
+Dictiny is an input method of the `palette` type, like Apple's own dictation and the emoji panel. It works next to the keyboard layout rather than instead of it, and macOS lets it insert text at the cursor.
 
-macOS reacts to 🎤 before any app does, so while TGWispr runs, the keyboard sends F20 instead. Quitting the app gives the key back to the system.
+macOS reacts to 🎤 before any app does, so while Dictiny runs, the keyboard sends F20 instead. Quitting the app gives the key back to the system.
+
+🌐 is a modifier, like ⇧, and can't be a hotkey by itself. The app watches changes of modifiers, which needs no permission. Other keys aren't visible to it that way; it only checks whether any was pressed together with 🌐.
 
 | File | What it does |
 | --- | --- |
@@ -83,4 +87,4 @@ The app is signed with your first “Apple Development” certificate, or with t
 
 [MIT](LICENSE). TinyASR and its models are licensed under [Apache 2.0](vendor/tinyasr/LICENSE).
 
-This is an independent project, not affiliated with Telegram or Wispr.
+This is an independent project, not affiliated with Telegram.

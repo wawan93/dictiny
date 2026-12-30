@@ -121,7 +121,7 @@ mod tests {
 
     /// Speaks `text` with a macOS voice and recognizes it. 48 kHz, as the built-in microphone, so resampling is covered.
     fn round_trip(voice: &str, text: &str, language: Language) -> String {
-        let name = format!("tgwispr-{}-{:?}.wav", std::process::id(), std::thread::current().id());
+        let name = format!("dictiny-{}-{:?}.wav", std::process::id(), std::thread::current().id());
         let path = std::env::temp_dir().join(name);
         let status = Command::new("say")
             .args(["-v", voice, "--file-format=WAVE", "--data-format=LEI16@48000", "-o"])

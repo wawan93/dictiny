@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Dictiny">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD84A"/>
+      <stop offset="1" stop-color="#FFBE1A"/>
+    </linearGradient>
+  </defs>
+  <!-- macOS icon grid: 824 px tile on a 1024 px canvas -->
+  <path fill="url(#bg)" d="M641 100C723 100 763 100 807 114C855 131 893 169 910 217C924 261 924 301 924 383L924 641C924 723 924 763 910 807C893 855 855 893 807 910C763 924 723 924 641 924L383 924C301 924 261 924 217 910C169 893 131 855 114 807C100 763 100 723 100 641L100 383C100 301 100 261 114 217C131 169 169 131 217 114C261 100 301 100 383 100Z"/>
+  <!-- Open beak -->
+  <g fill="#F0452F" stroke="#F0452F" stroke-width="20" stroke-linejoin="round">
+    <path d="M556 312L692 338L590 414Z"/>
+    <path d="M590 424L680 496L560 528Z"/>
+  </g>
+  <!-- A comma that is also a bird -->
+  <path fill="#1D2433" d="M620 424C620 610 500 752 292 802C276 806 268 788 281 779C376 714 424 664 430 614A190 190 0 1 1 620 424Z"/>
+  <circle cx="500" cy="366" r="37" fill="#FFFFFF"/>
+  <circle cx="511" cy="362" r="17" fill="#1D2433"/>
+  <!-- Text cursor -->
+  <rect x="764" y="234" width="46" height="569" rx="23" fill="#1D2433"/>
+</svg>

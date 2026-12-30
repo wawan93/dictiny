@@ -1,10 +1,10 @@
 [package]
-name = "tgwispr"
+name = "dictiny"
 version = "0.1.0"
 edition = "2024"
 description = "Push-to-talk dictation for macOS, on device, with Telegram's TinyASR"
 license = "MIT"
-repository = "https://github.com/wawan93/tgwispr"
+repository = "https://github.com/wawan93/dictiny"
 publish = false
 
 [dependencies]
@@ -14,8 +14,8 @@ libc = "0.2"
 block2 = "0.6.2"
 dispatch2 = "0.3.1"
 objc2 = { version = "0.6.4", features = ["exception"] }
-objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSBundle", "NSDictionary", "NSNotification", "NSRange", "NSString", "NSURL", "NSUserDefaults", "NSValue"] }
-objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "NSApplication", "NSButton", "NSCell", "NSColor", "NSControl", "NSEvent", "NSImage", "NSMenu", "NSMenuItem", "NSPasteboard", "NSResponder", "NSRunningApplication", "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWorkspace"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSBundle", "NSData", "NSDictionary", "NSNotification", "NSRange", "NSString", "NSURL", "NSUserDefaults", "NSValue"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "block2", "objc2-core-foundation", "NSApplication", "NSButton", "NSCell", "NSColor", "NSControl", "NSEvent", "NSImage", "NSMenu", "NSMenuItem", "NSPasteboard", "NSResponder", "NSRunningApplication", "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWorkspace"] }
 objc2-input-method-kit = { version = "0.3.2", default-features = false, features = ["std", "IMKInputController", "IMKServer"] }
 objc2-av-foundation = { version = "0.3.2", default-features = false, features = ["std", "block2", "AVCaptureDevice", "AVMediaFormat"] }
 

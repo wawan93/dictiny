@@ -3,11 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>com.wawan93.inputmethod.tgwispr</string>
+	<string>com.wawan93.inputmethod.dictiny</string>
 	<key>CFBundleName</key>
-	<string>TGWispr</string>
+	<string>Dictiny</string>
 	<key>CFBundleExecutable</key>
-	<string>tgwispr</string>
+	<string>dictiny</string>
+	<key>CFBundleIconFile</key>
+	<string>icon</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -21,13 +23,13 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>InputMethodConnectionName</key>
-	<string>com.wawan93.inputmethod.tgwispr_Connection</string>
+	<string>com.wawan93.inputmethod.dictiny_Connection</string>
 	<key>InputMethodServerControllerClass</key>
-	<string>TGWisprInputController</string>
+	<string>DictinyInputController</string>
 	<key>InputMethodType</key>
 	<string>palette</string>
 	<key>TISInputSourceID</key>
-	<string>com.wawan93.inputmethod.tgwispr</string>
+	<string>com.wawan93.inputmethod.dictiny</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Микрофон нужен, чтобы превращать речь в текст. Звук обрабатывается на этом компьютере и никуда не отправляется.</string>
 </dict>
