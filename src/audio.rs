@@ -1,0 +1,47 @@
+//! Microphone capture.
+
+use std::sync::{Arc, Mutex};
+
+use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+
+pub struct Recording {
+    stream: cpal::Stream,
+    samples: Arc<Mutex<Vec<f32>>>,
+    rate: u32,
+}
+
+impl Recording {
+    /// Records from the default input. `on_audio` runs once, when sound really starts to arrive: a Bluetooth headset
+    /// needs a second or so to switch its microphone on, and what is said before that is lost.
+    pub fn start(on_audio: impl FnOnce() + Send + 'static) -> Result<Recording, String> {
+        let device = cpal::default_host().default_input_device().ok_or("Микрофон не найден")?;
+        let config = device.default_input_config().map_err(|e| format!("Микрофон недоступен: {e}"))?.config();
+        let (channels, rate) = (config.channels as usize, config.sample_rate);
+
+        let samples = Arc::new(Mutex::new(Vec::with_capacity(rate as usize * 60)));
+        let sink = samples.clone();
+        let mut on_audio = Some(on_audio);
+        let stream = device
+            .build_input_stream(
+                config,
+                move |data: &[f32], _: &_| {
+                    if let Some(on_audio) = on_audio.take() {
+                        on_audio();
+                    }
+                    let mono = data.chunks_exact(channels).map(|frame| frame.iter().sum::<f32>() / channels as f32);
+                    sink.lock().unwrap().extend(mono);
+                },
+                |e| eprintln!("microphone: {e}"),
+                None,
+            )
+            .map_err(|e| format!("Микрофон недоступен: {e}"))?;
+        stream.play().map_err(|e| format!("Микрофон недоступен: {e}"))?;
+        Ok(Recording { stream, samples, rate })
+    }
+
+    /// Stops the microphone; mono samples and their rate.
+    pub fn finish(self) -> (Vec<f32>, u32) {
+        drop(self.stream);
+        (std::mem::take(&mut *self.samples.lock().unwrap()), self.rate)
+    }
+}

@@ -1,0 +1,86 @@
+# TGWispr
+
+[По-русски](README.ru.md)
+
+Replaces the built-in dictation of macOS. Press 🎤, speak, and the text appears at the cursor.
+
+Speech is recognized on your Mac by [TinyASR](https://huggingface.co/TelegramMessenger/TinyASR), an open model from Telegram. The whole interface is one icon in the menu bar.
+
+- **Private.** The app makes no network connections. Sound and text stay on the Mac.
+- **Fast.** Half a minute of speech takes about 0.4 s to recognize on Apple silicon.
+- **Three languages.** Russian, English and Ukrainian, with punctuation and paragraphs.
+- **Few permissions.** It needs the microphone, but not Accessibility access, and it doesn't touch the clipboard while a text field is focused.
+
+## Installation
+
+There is no ready-made build yet. You need macOS 14 or newer, a current stable [Rust](https://rustup.rs) and the Xcode Command Line Tools (`xcode-select --install`).
+
+```bash
+git clone https://github.com/wawan93/tgwispr.git
+cd tgwispr
+scripts/install.sh
+```
+
+The script downloads the models (46 MB), builds the app and puts it into `~/Library/Input Methods`. It closes System Settings if they are open.
+
+On the first start macOS asks two questions. Allow both:
+
+1. to enable the TGWispr input method. macOS warns that the developer of an input method can see what you type. It says so about every input method; TGWispr doesn't handle your keystrokes, except for its own hotkey and Esc while recording;
+2. to use the microphone.
+
+From then on macOS starts the app by itself.
+
+To update, run `git pull` and `scripts/install.sh` again. To uninstall, choose “Выйти” (Quit) in the menu and delete `~/Library/Input Methods/TGWispr.app`.
+
+## Usage
+
+| Action | Result |
+| --- | --- |
+| Press 🎤 (F5) | Start dictating; press again to finish |
+| Hold 🎤 | Dictate while the key is down |
+| Esc | Cancel |
+| Click the icon | Same as pressing 🎤 |
+| Right-click the icon | Menu: language, hotkey, copy the last text, quit |
+
+Start speaking when the icon turns red. Bluetooth headphones need about a second to switch their microphone on.
+
+No 🎤 key? Choose ⌥Space or ⌃⌥Space in the menu.
+
+If no text field is focused, the text goes to the clipboard.
+
+## Limitations
+
+- The menu is in Russian only.
+- Each dictation is recognized in one language. “Auto” chooses between Russian and English; Ukrainian has to be selected in the menu. English terms inside Russian speech mostly come out in Cyrillic.
+- A single very short word, such as “No”, may be lost.
+- Developed and tested on macOS 27 on Apple silicon. Older versions and Intel Macs are untested.
+
+## How it works
+
+TGWispr is an input method of the `palette` type, like Apple's own dictation and the emoji panel. It works next to the keyboard layout rather than instead of it, and macOS lets it insert text at the cursor.
+
+macOS reacts to 🎤 before any app does, so while TGWispr runs, the keyboard sends F20 instead. Quitting the app gives the key back to the system.
+
+| File | What it does |
+| --- | --- |
+| `src/app.rs` | Menu bar icon, menu, states |
+| `src/input_method.rs` | Input method, text insertion |
+| `src/keyboard.rs` | Turns 🎤 into F20 and back |
+| `src/hotkey.rs` | Global hotkeys |
+| `src/worker.rs` | Thread that owns the microphone (`src/audio.rs`) and the models (`src/engine.rs`) |
+| `vendor/tinyasr` | Unmodified sources of [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) at `c2e03f2`. They are kept here because the original repository takes about 2 GB with its models |
+
+The tests recognize phrases spoken by the macOS voices Milena, Samantha and Lesya:
+
+```bash
+scripts/fetch-models.sh
+cargo test
+```
+
+The app is signed with your first “Apple Development” certificate, or with the one in `SIGN_IDENTITY`. Without a certificate the signature is ad hoc, and macOS may ask for the permissions again after every build.
+
+## License
+
+[MIT](LICENSE). TinyASR and its models are licensed under [Apache 2.0](vendor/tinyasr/LICENSE).
+
+This is an independent project, not affiliated with Telegram or Wispr.

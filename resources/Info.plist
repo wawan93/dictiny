@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>com.wawan93.inputmethod.tgwispr</string>
+	<key>CFBundleName</key>
+	<string>TGWispr</string>
+	<key>CFBundleExecutable</key>
+	<string>tgwispr</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>ru</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>InputMethodConnectionName</key>
+	<string>com.wawan93.inputmethod.tgwispr_Connection</string>
+	<key>InputMethodServerControllerClass</key>
+	<string>TGWisprInputController</string>
+	<key>InputMethodType</key>
+	<string>palette</string>
+	<key>TISInputSourceID</key>
+	<string>com.wawan93.inputmethod.tgwispr</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Микрофон нужен, чтобы превращать речь в текст. Звук обрабатывается на этом компьютере и никуда не отправляется.</string>
+</dict>
+</plist>
