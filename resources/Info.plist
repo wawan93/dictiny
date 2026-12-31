@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>com.wawan93.inputmethod.dictiny</string>
+	<string>com.wawan93.dictiny</string>
 	<key>CFBundleName</key>
 	<string>Dictiny</string>
 	<key>CFBundleExecutable</key>
@@ -22,14 +22,6 @@
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
-	<key>InputMethodConnectionName</key>
-	<string>com.wawan93.inputmethod.dictiny_Connection</string>
-	<key>InputMethodServerControllerClass</key>
-	<string>DictinyInputController</string>
-	<key>InputMethodType</key>
-	<string>palette</string>
-	<key>TISInputSourceID</key>
-	<string>com.wawan93.inputmethod.dictiny</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Микрофон нужен, чтобы превращать речь в текст. Звук обрабатывается на этом компьютере и никуда не отправляется.</string>
 </dict>

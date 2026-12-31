@@ -94,10 +94,10 @@ impl Engine {
     }
 }
 
-/// `Contents/Resources/models` inside the app bundle.
-pub fn models_dir() -> PathBuf {
+/// `Contents/Resources` inside the app bundle.
+pub fn resources() -> PathBuf {
     let exe = std::env::current_exe().unwrap_or_default();
-    exe.ancestors().nth(2).unwrap_or(&exe).join("Resources/models")
+    exe.ancestors().nth(2).unwrap_or(&exe).join("Resources")
 }
 
 /// TinyASR's steps wait for their slowest task, so efficiency cores only slow it down.

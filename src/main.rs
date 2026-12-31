@@ -6,6 +6,8 @@ mod engine;
 mod hotkey;
 mod input_method;
 mod keyboard;
+mod link;
+mod login_item;
 mod worker;
 
 use std::process::ExitCode;

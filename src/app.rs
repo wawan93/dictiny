@@ -1,7 +1,9 @@
 //! The menu bar button: click to dictate, right-click for the menu.
 
 use std::cell::{Cell, OnceCell, RefCell};
-use std::ffi::c_void;
+use std::ffi::{CString, c_void};
+use std::mem::MaybeUninit;
+use std::os::unix::ffi::OsStrExt;
 use std::sync::mpsc::Sender;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -11,19 +13,18 @@ use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, Bool, NSObject, NSObjectProtocol, ProtocolObject, Sel};
 use objc2::{AnyThread, DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
-    NSApplication, NSApplicationActivationPolicy, NSApplicationDelegate, NSControlStateValueOff,
+    NSAlert, NSApplication, NSApplicationActivationPolicy, NSApplicationDelegate, NSControlStateValueOff,
     NSControlStateValueOn, NSEventMask, NSEventModifierFlags, NSEventType, NSImage, NSMenu, NSMenuItem,
     NSPasteboard, NSPasteboardTypeString, NSStatusBar, NSStatusItem, NSVariableStatusItemLength, NSWorkspace,
     NSWorkspaceDidWakeNotification,
 };
 use objc2_av_foundation::{AVAuthorizationStatus, AVCaptureDevice, AVMediaTypeAudio};
 use objc2_foundation::{NSData, NSNotification, NSString, NSURL, NSUserDefaults, ns_string};
-use objc2_input_method_kit::IMKServer;
 
-use crate::engine::Language;
+use crate::engine::{Language, resources};
 use crate::hotkey::{self, Hotkey, Key, Registration};
 use crate::worker::{self, Command, NO_SESSION, Reply};
-use crate::{input_method, keyboard};
+use crate::{input_method, keyboard, login_item};
 
 /// A hotkey held longer than this is push-to-talk: releasing it ends the dictation. A shorter press toggles.
 const HOLD: Duration = Duration::from_millis(400);
@@ -78,8 +79,6 @@ struct Ivars {
     globe_watched: Cell<bool>,
     /// A keyboard has just been connected and will get the mapping of 🎤 soon.
     new_keyboard: Cell<bool>,
-    /// Connects the app to text fields.
-    server: OnceCell<Option<Retained<IMKServer>>>,
     /// macOS lets the app type.
     can_type: Cell<bool>,
     /// How many more times to check whether it does; 0 if nothing is checking.
@@ -109,6 +108,8 @@ define_class!(
         #[unsafe(method(applicationWillTerminate:))]
         fn will_terminate(&self, _: &NSNotification) {
             keyboard::give_microphone_key_back();
+            input_method::deselect();
+            input_method::stop();
         }
     }
 
@@ -160,9 +161,15 @@ define_class!(
             retake_microphone_key();
         }
 
+        #[unsafe(method(toggleLoginItem:))]
+        fn toggle_login_item(&self, _: Option<&AnyObject>) {
+            if let Err(e) = login_item::toggle() {
+                self.set_problem(Some(format!("Запуск при входе не переключился: {e}")));
+            }
+        }
+
         #[unsafe(method(quit:))]
         fn quit(&self, _: Option<&AnyObject>) {
-            input_method::deselect();
             NSApplication::sharedApplication(self.mtm()).terminate(None);
         }
     }
@@ -178,7 +185,6 @@ impl App {
             pressed: Cell::new(None),
             globe_watched: Cell::new(false),
             new_keyboard: Cell::new(false),
-            server: OnceCell::new(),
             can_type: Cell::new(false),
             checks_left: Cell::new(0),
             hotkey: RefCell::new(None),
@@ -201,12 +207,16 @@ impl App {
         self.ivars().status_item.set(item).ok();
         self.refresh();
 
+        // First of all, because version 0.1.0 may still be running and holding the keys.
+        let installed = input_method::install();
         hotkey::listen(|key| on_main(move |app| app.key(key)));
         keyboard::watch(|| with_app(App::keyboard_connected));
         self.use_hotkey(chosen_hotkey());
         self.keyboard_connected(); // one may have appeared just before the app started
-        self.ivars().server.set(input_method::serve()).ok();
-        self.enable_typing();
+        match installed {
+            Ok(()) => self.enable_typing(),
+            Err(e) => self.set_problem(Some(format!("Метод ввода не установился: {e}"))),
+        }
         request_microphone();
         let center = NSWorkspace::sharedWorkspace().notificationCenter();
         unsafe { center.addObserver_selector_name_object(self, sel!(didWake:), Some(NSWorkspaceDidWakeNotification), None) };
@@ -221,7 +231,7 @@ impl App {
                 self.wait_until_enabled();
             }
         } else {
-            self.set_problem(Some("Приложение должно лежать в ~/Library/Input Methods".into()));
+            self.set_problem(Some("macOS не включает метод ввода Dictiny".into()));
         }
     }
 
@@ -407,9 +417,18 @@ impl App {
 
     fn insert(&self, text: String) {
         // The space keeps the next dictation from sticking to this one.
-        if !input_method::insert(&format!("{text} ")) {
+        let problem = match input_method::insert(&format!("{text} ")) {
+            Ok(true) => None,
+            Ok(false) => Some("Нет поля для ввода, текст в буфере обмена"),
+            Err(e) => {
+                eprintln!("the input method doesn't answer: {e}");
+                input_method::select(); // starts it again for the next time
+                Some("Метод ввода не ответил, текст в буфере обмена")
+            }
+        };
+        if let Some(problem) = problem {
             copy(&text);
-            self.set_problem(Some("Нет поля для ввода, текст в буфере обмена".into()));
+            self.set_problem(Some(problem.into()));
         }
         self.ivars().last_text.replace(text);
     }
@@ -511,6 +530,8 @@ impl App {
         }
 
         menu.addItem(&NSMenuItem::separatorItem(mtm));
+        let item = self.add(&menu, "Запускать при входе", Some(sel!(toggleLoginItem:)));
+        check(&item, login_item::is_on());
         self.add(&menu, "Выйти", Some(sel!(quit:)));
         menu
     }
@@ -596,7 +617,15 @@ fn later(delay: Duration, work: impl FnOnce(&App) + Send + 'static) {
     }
 }
 
-/// Quits properly on SIGTERM, which `scripts/install.sh` sends: 🎤 has to be given back.
+/// The app is started from the disk image, or macOS runs a temporary copy of it, as it does until a downloaded app is
+/// moved. It would be gone after a restart, so starting at login wouldn't work.
+fn is_on_read_only_disk() -> bool {
+    let Ok(app) = CString::new(resources().as_os_str().as_bytes()) else { return false };
+    let mut disk = MaybeUninit::<libc::statfs>::uninit();
+    unsafe { libc::statfs(app.as_ptr(), disk.as_mut_ptr()) == 0 && disk.assume_init().f_flags & libc::MNT_RDONLY as u32 != 0 }
+}
+
+/// Quits properly on SIGTERM, which `scripts/install.sh` and newer versions send: 🎤 has to be given back.
 fn quit_when_terminated() {
     extern "C" fn ignore(_: libc::c_int) {}
     extern "C" fn terminate(_: *mut c_void) {
@@ -619,6 +648,16 @@ pub fn run() {
     let mtm = MainThreadMarker::new().expect("not on the main thread");
     let application = NSApplication::sharedApplication(mtm);
     application.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
+    if is_on_read_only_disk() {
+        let alert = NSAlert::new(mtm);
+        alert.setMessageText(ns_string!("Перенесите Dictiny в «Программы»"));
+        alert.setInformativeText(ns_string!("Потом откройте его оттуда."));
+        application.activate();
+        alert.runModal();
+        return;
+    }
+    // Settings made in version 0.1.0.
+    NSUserDefaults::standardUserDefaults().addSuiteNamed(&NSString::from_str(input_method::IDENTIFIER));
     let app = App::new(mtm);
     application.setDelegate(Some(ProtocolObject::from_ref(&*app)));
     APP.with(|cell| cell.set(app).ok());

@@ -6,7 +6,7 @@ use std::thread;
 use std::time::Duration;
 
 use crate::audio::Recording;
-use crate::engine::{Engine, Language, models_dir};
+use crate::engine::{Engine, Language, resources};
 
 /// The last syllable is still on its way through the audio buffers when the key is released.
 const TAIL: Duration = Duration::from_millis(150);
@@ -41,7 +41,7 @@ fn run(commands: Receiver<Command>, reply: fn(u64, Reply)) {
     // Keeps recognition on the performance cores.
     unsafe { libc::pthread_set_qos_class_self_np(libc::qos_class_t::QOS_CLASS_USER_INITIATED, 0) };
 
-    let engine = Engine::load(&models_dir()).map_err(|e| format!("Модель не загрузилась: {e}"));
+    let engine = Engine::load(&resources().join("models")).map_err(|e| format!("Модель не загрузилась: {e}"));
     if let Err(e) = &engine {
         reply(NO_SESSION, Reply::Failed(e.clone()));
     }

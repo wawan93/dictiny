@@ -15,22 +15,22 @@ Speech is recognized on your Mac by [TinyASR](https://huggingface.co/TelegramMes
 
 ## Installation
 
-You need macOS 14 or newer and Apple silicon. Download `Dictiny-….pkg` from the [latest release](https://github.com/wawan93/dictiny/releases/latest) and open it. The installer puts the app into `~/Library/Input Methods`, where macOS looks for input methods, and starts it. It closes System Settings if they are open.
+You need macOS 14 or newer and Apple silicon. Download `Dictiny-….dmg` from the [latest release](https://github.com/wawan93/dictiny/releases/latest), open it, drag Dictiny to Applications and start it from there.
 
-The package isn't notarized by Apple, because that takes a paid developer account, so macOS blocks it at first. Close the warning, open System Settings → Privacy & Security, scroll down and click “Open Anyway”.
+The app isn't notarized by Apple, because that takes a paid developer account, so macOS blocks it at first. Close the warning, open System Settings → Privacy & Security, scroll down and click “Open Anyway”.
 
-On the first start macOS asks two questions. Allow both:
+On the first start Dictiny installs its input method, which it types with. It closes System Settings if they are open. macOS asks two questions, allow both:
 
 1. to enable the Dictiny input method. macOS warns that the developer of an input method can see what you type. It says so about every input method; Dictiny doesn't handle your keystrokes, except for its own hotkey and Esc while recording. If you choose to hold 🌐, it also gets notified about the other modifier keys, and ignores them;
 2. to use the microphone.
 
-From then on macOS starts the app by itself.
+To have Dictiny start when you log in, turn on “Запускать при входе” (Open at Login) in its menu. “Выйти” (Quit) is there too; to open it again, use Applications or Spotlight.
 
-To update, install the new package over the old version. macOS may ask for the permissions again. To uninstall, choose “Выйти” (Quit) in the menu and delete `~/Library/Input Methods/Dictiny.app`.
+To update, quit Dictiny and replace it in Applications with the new version. macOS may ask about the microphone again. Version 0.1.0, which came as a package, is replaced automatically. To uninstall, quit Dictiny, delete it from Applications, and then delete `~/Library/Input Methods/Dictiny.app`.
 
 ### From source
 
-You need a current stable [Rust](https://rustup.rs) and the Xcode Command Line Tools (`xcode-select --install`). The script downloads the models (46 MB), builds the app and installs it. To update, run `git pull` and the script again.
+You need a current stable [Rust](https://rustup.rs) and the Xcode Command Line Tools (`xcode-select --install`). The script downloads the models (46 MB), builds the app and puts it into Applications. To update, run `git pull` and the script again.
 
 ```bash
 git clone https://github.com/wawan93/dictiny.git
@@ -46,7 +46,7 @@ scripts/install.sh
 | Hold 🎤 | Dictate while the key is down |
 | Esc | Cancel |
 | Click the icon | Same as pressing 🎤 |
-| Right-click the icon | Menu: language, hotkey, copy the last text, quit |
+| Right-click the icon | Menu: language, hotkey, copy the last text, open at login, quit |
 
 Start speaking when the icon turns red. Bluetooth headphones need about a second to switch their microphone on.
 
@@ -65,7 +65,7 @@ If no text field is focused, the text goes to the clipboard.
 
 ## How it works
 
-Dictiny is an input method of the `palette` type, like Apple's own dictation and the emoji panel. It works next to the keyboard layout rather than instead of it, and macOS lets it insert text at the cursor.
+Dictiny is two programs. The app in Applications listens and recognizes, and a small input method inserts the text at the cursor. It is of the `palette` type, like Apple's own dictation and the emoji panel: it works next to the keyboard layout rather than instead of it. macOS looks for input methods only in `~/Library/Input Methods`, so the app carries it inside and puts it there. The input method starts and quits together with the app, and gets the text through a socket in the user's folder.
 
 macOS reacts to 🎤 before any app does, so while Dictiny runs, the keyboard sends F20 instead. Quitting the app gives the key back to the system.
 
@@ -74,7 +74,9 @@ macOS reacts to 🎤 before any app does, so while Dictiny runs, the keyboard se
 | File | What it does |
 | --- | --- |
 | `src/app.rs` | Menu bar icon, menu, states |
-| `src/input_method.rs` | Input method, text insertion |
+| `src/bin/dictiny-input-method.rs` | Input method: inserts text |
+| `src/input_method.rs` | Installs and switches on the input method, talks to it |
+| `src/login_item.rs` | Starting at login |
 | `src/keyboard.rs` | Turns 🎤 into F20 and back |
 | `src/hotkey.rs` | Global hotkeys |
 | `src/worker.rs` | Thread that owns the microphone (`src/audio.rs`) and the models (`src/engine.rs`) |
@@ -87,9 +89,9 @@ scripts/fetch-models.sh
 cargo test
 ```
 
-`scripts/install.sh` signs the app with your first “Apple Development” certificate, or with the one in `SIGN_IDENTITY`. Without a certificate the signature is ad hoc, and macOS may ask for the permissions again after every build.
+`scripts/install.sh` signs the app ad hoc, so macOS may ask about the microphone after every build. To avoid that, name your own certificate in `SIGN_IDENTITY`.
 
-`scripts/release.sh` builds the installer, `target/Dictiny-<version>.pkg`. If the keychain has Developer ID certificates, it also signs and notarizes it; the setup is described in the script.
+`scripts/release.sh` builds the disk image, `target/Dictiny-<version>.dmg`.
 
 ## License
 
