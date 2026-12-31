@@ -48,7 +48,7 @@ scripts/install.sh
 | Click the icon | Same as pressing 🎤 |
 | Right-click the icon | Menu: language, hotkey, copy the last text, open at login, quit |
 
-Start speaking when the icon turns red. Bluetooth headphones need about a second to switch their microphone on.
+Start speaking when the icon turns red. Bluetooth headphones need about a second to switch their microphone on. If there is no sound after a second and a half, for example because AirPods are busy with your phone, Dictiny restarts the microphone once. If that doesn't help either, the icon shows a problem and its menu says which.
 
 No 🎤 key? Choose another one in the menu: ⌥Space, ⌃⌥Space or holding 🌐 (fn).
 

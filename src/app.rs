@@ -364,6 +364,11 @@ impl App {
         self.ivars().session.set(session);
         self.send(Command::Start(session));
 
+        later(worker::SWITCHING_ON, move |app| {
+            if app.ivars().session.get() == session && app.ivars().state.get() == State::Starting {
+                app.send(Command::Restart(session));
+            }
+        });
         later(LONGEST, move |app| {
             if app.ivars().session.get() == session {
                 app.finish();
